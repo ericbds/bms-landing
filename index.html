@@ -266,12 +266,13 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (CONTACT_EMAIL) {
   const a = document.createElement("a");
   a.href = "mailto:" + CONTACT_EMAIL; a.textContent = CONTACT_EMAIL;
-  /* Copies the address and opens the email app. Many PCs have none set up, and TikTok's browser cannot open one. */
+  /* Opens the default email app. TikTok's browser may not be able to, so there it copies the address instead. */
   const tip = document.createElement("span");
   tip.className = "copied"; tip.setAttribute("role", "status");
   let hide;
   a.addEventListener("click", async e => {
-    if (inApp) e.preventDefault();
+    if (!inApp) return;
+    e.preventDefault();
     try { await navigator.clipboard.writeText(CONTACT_EMAIL); } catch (err) { return; }
     tip.textContent = "Copied"; clearTimeout(hide); hide = setTimeout(() => { tip.textContent = ""; }, 2500);
   });
