@@ -32,16 +32,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root{color-scheme:dark;--dark:#1f1d1b;--orange:#ff7a1a}
+:root{color-scheme:dark;--dark:#1f1d1b;--orange:#ff8a42}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--dark);color:#fff;font:500 18px/1.4 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 img,video{display:block;max-width:100%}
 h1,p{margin:0}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-/* Desktop: the whole page is one screen. Panel on the left; picture and clips on the right. */
-main{display:grid;grid-template-columns:minmax(380px,32vw) minmax(0,1fr);grid-template-rows:minmax(340px,1fr) auto;min-height:100svh}
-.panel{grid-area:1/1/3/2;padding:20px clamp(24px,3vw,52px) 76px;display:flex;flex-direction:column;justify-content:center}
+/* Desktop: panel on the left; banner and clips on the right; footer below. */
+main{display:grid;grid-template-columns:minmax(380px,32vw) minmax(0,1fr);grid-template-rows:1fr auto}
+.panel{grid-area:1/1/3/2;padding:32px clamp(28px,3vw,52px);display:flex;flex-direction:column;justify-content:center}
 .logo{width:100%;max-width:430px;height:auto;margin:0 auto 12px}
 .what{text-align:center;font-size:20px;line-height:1.3;font-weight:700;text-wrap:balance}
 .about{margin-top:8px;text-align:center;font-size:17px;color:#dcd6cf;text-wrap:balance}
@@ -49,20 +49,20 @@ main{display:grid;grid-template-columns:minmax(380px,32vw) minmax(0,1fr);grid-te
 .join{margin-top:clamp(18px,3vh,32px);text-align:center}
 h1{font-size:clamp(32px,2.5vw,46px);line-height:1.1;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
 h1 img{width:4.6em;height:auto}
-.join p{margin-top:8px;text-wrap:balance}
 form{margin:16px 0 0;display:grid;gap:10px}
 input[type=email]{width:100%;height:58px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:#1f1d1b;font:600 19px Barlow,system-ui,sans-serif}
 input::placeholder{color:#66605a}
 button{height:64px;border:0;border-radius:8px;background:var(--orange);color:#1a1310;font:800 22px Barlow,system-ui,sans-serif;cursor:pointer}
-button:hover{background:#ff9444}
+button:hover{background:#ffa066}
 button:disabled{opacity:.7;cursor:default}
+.note{text-align:center;font-size:16px;color:#dcd6cf}
 .trap{position:absolute;left:-9999px}
 .msg{font-weight:700;color:#ffb27a}
 .msg:empty{display:none}
 .done{margin-top:16px;padding:20px;border-radius:8px;background:#fff;color:#1f1d1b;font-size:20px;font-weight:700}
 
-.wipe{--p:50%;position:relative;overflow:hidden}
-.wipe>img,.after img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.wipe{--p:50%;position:relative;overflow:hidden;width:100%;aspect-ratio:12/5;min-height:100%}
+.wipe>img,.after img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%}
 .after{position:absolute;inset:0;clip-path:polygon(calc(var(--p) + 4%) 0,100% 0,100% 100%,calc(var(--p) - 4%) 100%)}
 .seam{position:absolute;inset:0;background:#fff;clip-path:polygon(calc(var(--p) + 3.7%) 0,calc(var(--p) + 4.3%) 0,calc(var(--p) - 3.7%) 100%,calc(var(--p) - 4.3%) 100%)}
 .wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
@@ -73,8 +73,14 @@ button:disabled{opacity:.7;cursor:default}
 .clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .clips video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 
-/* Desktop: bottom of the left panel. Phones: last row of the page. */
-.social{grid-area:2/1;align-self:end;justify-self:center;display:flex;justify-content:center;gap:6px;padding-bottom:18px}
+.foot{background:#171513;padding:32px clamp(28px,3vw,52px) 26px;font-size:16px}
+.cols{display:flex;flex-wrap:wrap;gap:28px clamp(48px,8vw,140px)}
+.foot h2{margin:0 0 6px;font-size:18px;font-weight:700}
+.foot a{color:#fff}
+.foot a:hover{color:var(--orange)}
+.legal{margin-top:24px;padding-top:18px;border-top:1px solid #3a3632;color:#b8b0a8;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 24px}
+.legal a{color:#dcd6cf}
+.social{display:flex;flex-wrap:wrap;gap:6px;margin-left:-10px}
 .social a{width:44px;height:44px;display:grid;place-items:center;color:#fff;border-radius:8px}
 .social a:hover{color:var(--orange)}
 .social svg{width:25px;height:25px;fill:currentColor}
@@ -83,18 +89,17 @@ button:disabled{opacity:.7;cursor:default}
 /* Phone and narrow windows: picture, wishlist box, clips two across. */
 @media(max-width:860px){
   main{display:flex;flex-direction:column;min-height:0}
-  .wipe{order:-1;height:clamp(180px,26svh,420px)}
+  .wipe{order:-1;min-height:0;aspect-ratio:11/5}
   .knob{width:48px;height:48px;margin:-24px 0 0 -24px}
   .knob svg{width:28px;height:28px}
-  .social{padding:14px 0;gap:10px;align-self:center}
-  .panel{padding:14px max(16px,calc(50vw - 260px)) 18px}
+  .panel{padding:20px max(30px,calc(50vw - 240px)) 28px}
+  .foot{padding:28px 30px 32px}
   .logo{max-width:250px;margin-bottom:4px}
   .what{font-size:18px}
-  .about{margin-top:6px;font-size:16px;line-height:1.35}
-  .join{margin-top:14px}
+  .about{margin-top:10px;font-size:16px;line-height:1.45}
+  .join{margin-top:20px}
   h1{font-size:29px}
 
-  .join p{margin-top:4px;font-size:17px}
   form{margin-top:12px}
   input[type=email]{height:52px}
   button{height:58px;font-size:20px}
@@ -102,27 +107,24 @@ button:disabled{opacity:.7;cursor:default}
 }
 /* Small phones: shorter picture and logo so the button stays on the first screen. */
 @media(max-width:600px) and (max-height:740px){
-  .wipe{height:128px}
-  .panel{padding-top:8px;padding-bottom:12px}
-  .logo{max-width:190px}
+  .panel{padding-top:12px;padding-bottom:18px}
+  .logo{max-width:200px}
   .what{font-size:17px}
   .about{font-size:15px;margin-top:4px}
-  .join{margin-top:10px}
-  .join p{margin-top:2px;font-size:16px}
+  .join{margin-top:14px}
+  h1{font-size:27px}
   form{margin-top:8px;gap:8px}
 }
 /* Phone held sideways: wishlist box beside the picture, clips three across. */
 @media(max-height:500px) and (min-width:601px) and (max-width:1000px){
   main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
   .panel{grid-area:1/1;padding:10px 20px}
-  .social{grid-area:3/1/4/3}
-  .wipe{order:0;height:auto;min-height:100svh}
+  .wipe{order:0;aspect-ratio:auto;min-height:100svh}
   .logo{max-width:180px;margin-bottom:2px}
   .what{font-size:16px}
   .about{font-size:14px;margin-top:4px}
   .join{margin-top:8px}
   h1{font-size:25px}
-  .join p{margin-top:2px;font-size:15px}
   form{margin-top:8px;gap:8px}
   input[type=email]{height:46px}
   button{height:50px}
@@ -138,10 +140,10 @@ button:disabled{opacity:.7;cursor:default}
     <p class="about">Local business owners hire you to fix up their <span class="keep">run-down</span> lots. Clear the trash, scrape off old markings, sealcoat the asphalt and paint fresh new lines.</p>
     <div class="join" id="join">
       <h1>Wishlist on <img src="steam.webp" width="480" height="147" alt="Steam"></h1>
-      <p>The page opens soon. We'll email you the link.</p>
       <form id="form" novalidate>
         <input type="email" id="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" required>
-        <button id="send">Get the wishlist link</button>
+        <button id="send">Get notified</button>
+        <p class="note">We'll email you as soon as you can wishlist it.</p>
         <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="msg" id="msg" role="status"></p>
       </form>
@@ -163,6 +165,16 @@ button:disabled{opacity:.7;cursor:default}
     <video src="seal.mp4" poster="seal.jpg" muted loop playsinline preload="metadata" aria-label="Spreading fresh sealer"></video>
     <video src="paint.mp4" poster="paint.jpg" muted loop playsinline preload="metadata" aria-label="Spraying parking lines and stencilled numbers"></video>
   </div>
+</main>
+
+<footer class="foot">
+  <div class="cols">
+    <section>
+      <h2>Contact</h2>
+      <p id="contact"></p>
+    </section>
+    <section>
+      <h2>Follow</h2>
   <nav class="social" aria-label="Follow Curb Appeal">
     <a target="_blank" rel="noopener" href="https://x.com/ericadelic" aria-label="X"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
     <a target="_blank" rel="noopener" href="https://www.tiktok.com/@ericadelic" aria-label="TikTok"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
@@ -171,14 +183,25 @@ button:disabled{opacity:.7;cursor:default}
     <a target="_blank" rel="noopener" href="https://www.threads.com/@curbappealgame" aria-label="Threads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
     <a target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61596462445663" aria-label="Facebook"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
   </nav>
-</main>
+    </section>
+  </div>
+  <p class="legal"><span>© 2026 Curb Appeal. All rights reserved.</span> <a href="privacy.html">Privacy policy</a> <span>Steam and the Steam logo are trademarks of Valve Corporation.</span></p>
+</footer>
 
 <script>
 {
 const MAILERLITE_ACCOUNT = '2617710', MAILERLITE_FORM = '197824839276299495';
+/* Shown in the footer. */
+const CONTACT_EMAIL = 'ericblaida@gmail.com';
 const $ = id => document.getElementById(id);
 const track = (name, data) => { try { gtag('event', name, data); } catch (e) {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (CONTACT_EMAIL) {
+  const a = document.createElement("a");
+  a.href = "mailto:" + CONTACT_EMAIL; a.textContent = CONTACT_EMAIL;
+  $("contact").append(a);
+}
 
 /* The line stays put. The handle gives a small shake every few seconds until first use. */
 const range = $("range"), wipe = $("wipe");
@@ -234,12 +257,12 @@ $('form').addEventListener('submit', async e => {
     if (!(await r.json()).success) throw 0;
     const done = document.createElement('p');
     done.className = 'done'; done.setAttribute('role', 'status');
-    done.textContent = "You're on the list. We'll email you the link.";
+    done.textContent = "You're on the list. We'll email you as soon as you can wishlist it.";
     e.target.replaceWith(done);
     track('sign_up', { method: 'mailerlite', form_location: 'hero' });
   } catch (err) {
     msg.textContent = 'That did not go through. Try again in a moment.';
-    btn.disabled = false; btn.textContent = 'Get the wishlist link';
+    btn.disabled = false; btn.textContent = 'Get notified';
     track('signup_error', { form_location: 'hero' });
   }
 });
