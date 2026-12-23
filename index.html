@@ -91,6 +91,8 @@ button:disabled{opacity:.7;cursor:default}
 @media(min-width:1001px),(min-width:861px) and (min-height:501px){
   main{row-gap:14px;grid-template-rows:minmax(200px,1fr) auto;min-height:min(100svh,76vw);max-width:240svh;margin:0 auto}
   .wipe{aspect-ratio:auto}
+  .what,.about{margin-inline:-28px}
+  .about{font-size:16px}
   .foot{background:none;padding:0 clamp(28px,3vw,52px) 20px}
   .cols{justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #3a3632}
   .social{gap:0;margin:0 -10px}
@@ -176,6 +178,7 @@ button:disabled{opacity:.7;cursor:default}
   button{height:50px}
   .clips{grid-column:1/3;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+@media(max-width:380px){.note{font-size:14px}}
 </style>
 </head>
 <body>
@@ -190,7 +193,7 @@ button:disabled{opacity:.7;cursor:default}
       <form id="form" novalidate>
         <input type="email" id="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" required>
         <button id="send">Get notified</button>
-        <p class="note">We'll email you as soon as the Steam page goes live.</p>
+        <p class="note">We'll email you when the Steam page goes live.</p>
         <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="msg" id="msg" role="status"></p>
       </form>
@@ -325,7 +328,7 @@ $('form').addEventListener('submit', async e => {
     if (!(await r.json()).success) throw 0;
     const done = document.createElement('p');
     done.className = 'done'; done.setAttribute('role', 'status');
-    done.textContent = "You're on the list. We'll email you as soon as the Steam page goes live.";
+    done.textContent = "You're on the list. We'll email you when the Steam page goes live.";
     if (document.activeElement) document.activeElement.blur();
     getSelection().removeAllRanges(); /* no text cursor left behind in the message */
     e.target.replaceWith(done);
