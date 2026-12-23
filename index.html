@@ -56,6 +56,11 @@ input::placeholder{color:#66605a}
 button{height:64px;border:0;border-radius:8px;background:var(--orange);color:#1a1310;font:800 22px Barlow,system-ui,sans-serif;cursor:pointer}
 button:hover{background:#ffa066}
 button:disabled{opacity:.7;cursor:default}
+/* Narrow and raised, so it reads as a button and not a banner. */
+button{justify-self:center;width:220px;border-radius:12px;box-shadow:0 5px 0 #c25a1c;margin-bottom:5px;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c25a1c}
+#contact{position:relative;width:fit-content}
+.copied{position:absolute;left:100%;top:0;margin-left:8px;color:var(--orange);font-weight:700;white-space:nowrap}
 .note{text-align:center;text-wrap:balance;font-size:15px;color:#dcd6cf}
 .trap{position:absolute;left:-9999px}
 .msg{font-weight:700;color:#ffb27a}
@@ -91,6 +96,10 @@ button:disabled{opacity:.7;cursor:default}
 @media(min-width:1001px),(min-width:861px) and (min-height:501px){
   main{row-gap:14px;grid-template-rows:minmax(200px,1fr) auto;min-height:min(100svh,76vw);max-width:240svh;margin:0 auto}
   .wipe{aspect-ratio:auto}
+  /* email box and button side by side */
+  form{grid-template-columns:minmax(0,1fr) auto}
+  button{width:168px;height:58px;font-size:20px}
+  .note,.msg{grid-column:1/-1}
   .what,.about{margin-inline:-28px}
   .about{font-size:16px}
   .foot{background:none;padding:0 clamp(28px,3vw,52px) 20px}
@@ -100,6 +109,7 @@ button:disabled{opacity:.7;cursor:default}
 }
 /* Not enough width for two columns: email above the icons, centred. */
 @media(min-width:1001px) and (max-width:1700px),(min-width:861px) and (max-width:1700px) and (min-height:501px){
+  form{margin-inline:-12px}
   .foot h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .cols{flex-direction:column;align-items:center;gap:2px;padding-top:10px}
   .legal{margin-top:4px;font-size:12px;justify-content:center;text-align:center}
@@ -116,7 +126,7 @@ button:disabled{opacity:.7;cursor:default}
   form{margin-top:12px;gap:8px}
   h1{font-size:34px}
   input[type=email]{height:52px}
-  button{height:56px;font-size:20px}
+  button{width:156px;height:52px;font-size:19px}
 }
 @media(min-width:1001px) and (max-height:700px),(min-width:861px) and (min-height:501px) and (max-height:700px){
   .panel{padding-top:10px;padding-bottom:8px}
@@ -127,7 +137,7 @@ button:disabled{opacity:.7;cursor:default}
   form{margin-top:8px}
   h1{font-size:29px}
   input[type=email]{height:44px}
-  button{height:48px}
+  button{width:148px;height:44px;font-size:18px}
   .note{font-size:14px}
 }
 /* Phone and narrow windows: picture, wishlist box, clips two across. */
@@ -179,6 +189,7 @@ button:disabled{opacity:.7;cursor:default}
   .clips{grid-column:1/3;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:380px){.note{font-size:14px}}
+@media(min-width:1701px){.copied{left:auto;right:0;top:auto;bottom:100%;margin:0 0 6px}}
 </style>
 </head>
 <body>
@@ -246,12 +257,22 @@ const MAILERLITE_ACCOUNT = '2617710', MAILERLITE_FORM = '197824839276299495';
 const CONTACT_EMAIL = 'hello@curbappealgame.com';
 const $ = id => document.getElementById(id);
 const track = (name, data) => { try { gtag('event', name, data); } catch (e) {} };
+const inApp = /musical_ly|BytedanceWebview|TikTok|trill_/i.test(navigator.userAgent);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (CONTACT_EMAIL) {
   const a = document.createElement("a");
   a.href = "mailto:" + CONTACT_EMAIL; a.textContent = CONTACT_EMAIL;
-  $("contact").append(a);
+  /* Copies the address and opens the email app. Many PCs have none set up, and TikTok's browser cannot open one. */
+  const tip = document.createElement("span");
+  tip.className = "copied"; tip.setAttribute("role", "status");
+  let hide;
+  a.addEventListener("click", async e => {
+    if (inApp) e.preventDefault();
+    try { await navigator.clipboard.writeText(CONTACT_EMAIL); } catch (err) { return; }
+    tip.textContent = "Copied"; clearTimeout(hide); hide = setTimeout(() => { tip.textContent = ""; }, 2500);
+  });
+  $("contact").append(a, tip);
 }
 
 /* The line stays put. The handle gives a small shake every few seconds until first use. */
@@ -306,7 +327,7 @@ clips.forEach(v => {
   v.addEventListener("error", () => setTimeout(() => resume(v), 3000));
   v.addEventListener("webkitbeginfullscreen", () => { v.pause(); v.webkitExitFullscreen(); [...clips].forEach(asImage); });
 });
-if (/musical_ly|BytedanceWebview|TikTok|trill_/i.test(navigator.userAgent)) [...clips].forEach(asImage);
+if (inApp) [...clips].forEach(asImage);
 const resumeAll = () => clips.forEach(resume);
 addEventListener("online", resumeAll);
 addEventListener("pointerdown", resumeAll);
