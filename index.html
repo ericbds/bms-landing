@@ -55,7 +55,7 @@ input::placeholder{color:#66605a}
 button{height:64px;border:0;border-radius:8px;background:var(--orange);color:#1a1310;font:800 22px Barlow,system-ui,sans-serif;cursor:pointer}
 button:hover{background:#ffa066}
 button:disabled{opacity:.7;cursor:default}
-.note{text-align:center;font-size:16px;color:#dcd6cf}
+.note{text-align:center;text-wrap:balance;font-size:15px;color:#dcd6cf}
 .trap{position:absolute;left:-9999px}
 .msg{font-weight:700;color:#ffb27a}
 .msg:empty{display:none}
@@ -86,6 +86,8 @@ button:disabled{opacity:.7;cursor:default}
 .social svg{width:25px;height:25px;fill:currentColor}
 .social svg[fill=none]{fill:none}
 
+/* Desktop: a little space between the before/after and the clips. */
+@media(min-width:1001px),(min-width:861px) and (min-height:501px){main{row-gap:14px}}
 /* Phone and narrow windows: picture, wishlist box, clips two across. */
 @media(max-width:860px){
   main{display:flex;flex-direction:column;min-height:0}
