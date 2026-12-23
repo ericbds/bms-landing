@@ -71,7 +71,7 @@ button:disabled{opacity:.7;cursor:default}
 .wipe input:focus-visible~.knob{outline:4px solid var(--orange)}
 
 .clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.clips video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.clips video,.clips img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 
 .foot{background:#171513;padding:32px clamp(28px,3vw,52px) 26px;font-size:16px}
 .cols{display:flex;flex-wrap:wrap;gap:28px clamp(48px,8vw,140px)}
@@ -224,9 +224,27 @@ const shake = start => {
 if (!calm) setTimeout(() => shake(performance.now()), 1200);
 
 /* Clips play by themselves while visible, and pick up again after a dropped connection. */
+/* Some apps' built-in browsers (TikTok) ignore playsinline and open every clip full screen.
+   There the clips are animated images instead. Any other app that does it is caught on its first try. */
 const clips = [...document.querySelectorAll(".clips video")], seen = new Set();
+const asImage = v => {
+  if (!v.isConnected) return;
+  const img = new Image();
+  img.alt = v.getAttribute("aria-label"); img.src = v.poster;
+  watcher.unobserve(v); seen.delete(v); clips.splice(clips.indexOf(v), 1);
+  v.replaceWith(img);
+  if (calm) return;
+  const loop = v.getAttribute("src").replace(".mp4", "-loop.webp");
+  new IntersectionObserver((list, o) => {
+    if (!list.some(e => e.isIntersecting)) return;
+    o.disconnect();
+    const next = new Image();
+    next.onload = () => { img.src = next.src; };
+    next.src = loop;
+  }, { rootMargin: "200px" }).observe(img);
+};
 const resume = v => {
-  if (calm || !seen.has(v)) return;
+  if (calm || !v.isConnected || !seen.has(v)) return;
   if (v.error) v.load();
   if (v.paused) v.play().catch(() => {});
 };
@@ -237,7 +255,9 @@ const watcher = new IntersectionObserver(list => list.forEach(e => {
 clips.forEach(v => {
   watcher.observe(v);
   v.addEventListener("error", () => setTimeout(() => resume(v), 3000));
+  v.addEventListener("webkitbeginfullscreen", () => { v.pause(); v.webkitExitFullscreen(); [...clips].forEach(asImage); });
 });
+if (/musical_ly|BytedanceWebview|TikTok|trill_/i.test(navigator.userAgent)) [...clips].forEach(asImage);
 const resumeAll = () => clips.forEach(resume);
 addEventListener("online", resumeAll);
 addEventListener("pointerdown", resumeAll);
