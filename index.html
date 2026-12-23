@@ -59,7 +59,7 @@ button:disabled{opacity:.7;cursor:default}
 .trap{position:absolute;left:-9999px}
 .msg{font-weight:700;color:#ffb27a}
 .msg:empty{display:none}
-.done{margin-top:16px;padding:20px;border-radius:8px;background:#fff;color:#1f1d1b;font-size:20px;font-weight:700}
+.done{cursor:default;user-select:none;-webkit-user-select:none;caret-color:transparent;margin-top:16px;padding:20px;border-radius:8px;background:#fff;color:#1f1d1b;font-size:20px;font-weight:700}
 
 .wipe{--p:50%;position:relative;overflow:hidden;width:100%;aspect-ratio:12/5;min-height:100%}
 .wipe>img,.after img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%}
@@ -260,6 +260,8 @@ $('form').addEventListener('submit', async e => {
     const done = document.createElement('p');
     done.className = 'done'; done.setAttribute('role', 'status');
     done.textContent = "You're on the list. We'll email you as soon as the Steam page goes live.";
+    if (document.activeElement) document.activeElement.blur();
+    getSelection().removeAllRanges(); /* no text cursor left behind in the message */
     e.target.replaceWith(done);
     track('sign_up', { method: 'mailerlite', form_location: 'hero' });
   } catch (err) {
