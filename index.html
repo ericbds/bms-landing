@@ -236,19 +236,19 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #c25a1c}
   </div>
 
   <div class="wipe" id="wipe">
-    <img src="hero-before.webp" alt="Pizza Haus boarded up, with junk across the parking lot">
-    <div class="after"><img src="hero-after.webp" alt="The same shop restored, with fresh asphalt and new parking lines"></div>
+    <img src="hero-before.webp" srcset="hero-before-small.webp 1200w, hero-before.webp 2400w" sizes="(max-width:600px) 85vw, 100vw" alt="Pizza Haus boarded up, with junk across the parking lot">
+    <div class="after"><img src="hero-after.webp" srcset="hero-after-small.webp 1200w, hero-after.webp 2400w" sizes="(max-width:600px) 85vw, 100vw" alt="The same shop restored, with fresh asphalt and new parking lines"></div>
     <input type="range" id="range" min="-4" max="104" step="0.5" value="50" aria-label="Compare before and after">
     <div class="seam"></div>
     <div class="knob"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5v14L2 12zM15 5v14l7-7z"/></svg></div>
   </div>
   <div class="clips">
-    <video src="trash.mp4" poster="trash.jpg" muted loop playsinline preload="metadata" aria-label="Bagging a pile of litter, then dumping a barrel"></video>
-    <video src="tow.mp4" poster="tow.jpg" muted loop playsinline preload="metadata" aria-label="A drone towing away an abandoned van"></video>
-    <video src="graffiti.mp4" poster="graffiti.jpg" muted loop playsinline preload="metadata" aria-label="Scrubbing graffiti off a wall"></video>
-    <video src="scrape.mp4" poster="scrape.jpg" muted loop playsinline preload="metadata" aria-label="Scraping old paint off asphalt"></video>
-    <video src="seal.mp4" poster="seal.jpg" muted loop playsinline preload="metadata" aria-label="Spreading fresh sealer"></video>
-    <video src="paint.mp4" poster="paint.jpg" muted loop playsinline preload="metadata" aria-label="Spraying parking lines and stencilled numbers"></video>
+    <video data-clip="trash" poster="trash.webp" muted loop playsinline preload="none" aria-label="Bagging a pile of litter, then dumping a barrel"></video>
+    <video data-clip="tow" poster="tow.webp" muted loop playsinline preload="none" aria-label="A drone towing away an abandoned van"></video>
+    <video data-clip="graffiti" poster="graffiti.webp" muted loop playsinline preload="none" aria-label="Scrubbing graffiti off a wall"></video>
+    <video data-clip="scrape" poster="scrape.webp" muted loop playsinline preload="none" aria-label="Scraping old paint off asphalt"></video>
+    <video data-clip="seal" poster="seal.webp" muted loop playsinline preload="none" aria-label="Spreading fresh sealer"></video>
+    <video data-clip="paint" poster="paint.webp" muted loop playsinline preload="none" aria-label="Spraying parking lines and stencilled numbers"></video>
   </div>
 </main>
 
@@ -305,10 +305,10 @@ const asImage = v => {
   if (!v.isConnected) return;
   const img = new Image();
   img.alt = v.getAttribute("aria-label"); img.src = v.poster;
-  watcher.unobserve(v); seen.delete(v); clips.splice(clips.indexOf(v), 1);
+  loader.unobserve(v); watcher.unobserve(v); seen.delete(v); clips.splice(clips.indexOf(v), 1);
   v.replaceWith(img);
   if (calm) return;
-  const loop = v.getAttribute("src").replace(".mp4", "-loop.webp");
+  const loop = v.dataset.clip + "-loop.webp";
   new IntersectionObserver((list, o) => {
     if (!list.some(e => e.isIntersecting)) return;
     o.disconnect();
@@ -318,16 +318,28 @@ const asImage = v => {
   }, { rootMargin: "200px" }).observe(img);
 };
 const resume = v => {
-  if (calm || !v.isConnected || !seen.has(v)) return;
+  if (calm || !v.isConnected || !v.src || !seen.has(v)) return;
   if (v.error) v.load();
   if (v.paused) v.play().catch(() => {});
 };
+/* The banner loads first, then each clip as it gets close to the screen. Phones get the -small files. */
+const small = matchMedia("(max-width:600px),(max-height:500px)").matches ? "-small" : "";
+const banner = Promise.race([Promise.all([...document.querySelectorAll(".wipe img")].map(i => i.complete || new Promise(done => { i.onload = i.onerror = done; }))), new Promise(done => setTimeout(done, 3000))]);
+const loader = new IntersectionObserver(list => list.forEach(async e => {
+  if (!e.isIntersecting) return;
+  const v = e.target;
+  loader.unobserve(v);
+  await banner;
+  if (calm || !v.isConnected) return;
+  v.preload = "auto"; v.src = v.dataset.clip + small + ".mp4";
+  resume(v);
+}), { rootMargin: "300px" });
 const watcher = new IntersectionObserver(list => list.forEach(e => {
   if (e.isIntersecting) { seen.add(e.target); resume(e.target); }
   else { seen.delete(e.target); e.target.pause(); }
 }), { threshold: 0.1 });
 clips.forEach(v => {
-  watcher.observe(v);
+  loader.observe(v); watcher.observe(v);
   v.addEventListener("error", () => setTimeout(() => resume(v), 3000));
   v.addEventListener("webkitbeginfullscreen", () => { v.pause(); v.webkitExitFullscreen(); [...clips].forEach(asImage); });
 });
