@@ -255,7 +255,8 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #c25a1c}
 
 <script>
 {
-const MAILERLITE_ACCOUNT = '2617710', MAILERLITE_FORM = '197824839276299495';
+/* The form in Kit that collects the addresses. */
+const KIT_FORM = '10377284';
 /* Shown in the footer. */
 const CONTACT_EMAIL = 'hello@curbappealgame.com';
 const $ = id => document.getElementById(id);
@@ -351,6 +352,16 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) resu
 
 document.querySelectorAll(".social a").forEach(a => a.addEventListener("click", () => track("social_click", { network: a.getAttribute("aria-label") })));
 
+/* Country for the Kit "Country" field. Looked up once the visitor starts on the form; a failed lookup never blocks a signup. */
+let country;
+const lookUpCountry = async () => {
+  try {
+    const { country: code } = await (await fetch('https://api.country.is/')).json();
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code); } catch (e) { return code; }
+  } catch (e) { return ''; }
+};
+const findCountry = () => country || (country = Promise.race([lookUpCountry(), new Promise(r => setTimeout(r, 2500, ''))]));
+$('email').addEventListener('focus', findCountry);
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('email'), btn = $('send'), msg = $('msg'), address = email.value.trim();
@@ -360,16 +371,22 @@ $('form').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Sending...';
   track('signup_submit', { form_location: 'hero' });
   try {
-    const r = await fetch(`https://assets.mailerlite.com/jsonp/${MAILERLITE_ACCOUNT}/forms/${MAILERLITE_FORM}/subscribe`,
-      { method: 'POST', body: new URLSearchParams({ 'fields[email]': address, 'ml-submit': '1', anticsrf: 'true' }) });
-    if (!(await r.json()).success) throw 0;
+    const body = new URLSearchParams({ email_address: address }), from = await findCountry();
+    /* Kit's subscriber list has no country column on the free plan, but it shows the first name, so the country goes there too. */
+    if (from) { body.set('fields[country]', from); body.set('fields[first_name]', from); }
+    const r = await fetch(`https://app.kit.com/forms/${KIT_FORM}/subscriptions`,
+      { method: 'POST', headers: { Accept: 'application/json' }, body });
+    const reply = await r.json();
+    /* Kit sometimes asks for a quick human check; send the visitor to it. */
+    if (reply.status === 'quarantined' && reply.url) { track('signup_check', { form_location: 'hero' }); location.href = reply.url; return; }
+    if (reply.status !== 'success') throw 0;
     const done = document.createElement('p');
     done.className = 'done'; done.setAttribute('role', 'status');
     done.textContent = "You're on the list. We'll email you when the Steam page goes live.";
     if (document.activeElement) document.activeElement.blur();
     getSelection().removeAllRanges(); /* no text cursor left behind in the message */
     e.target.replaceWith(done);
-    track('sign_up', { method: 'mailerlite', form_location: 'hero' });
+    track('sign_up', { method: 'kit', form_location: 'hero' });
   } catch (err) {
     msg.textContent = 'That did not go through. Try again in a moment.';
     btn.disabled = false; btn.textContent = 'Get notified';
